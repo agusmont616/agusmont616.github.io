@@ -1,0 +1,10 @@
+# Normaliza los finales de línea a LF en el repo y en la copia de trabajo,
+# para que coincidan con Prettier en cualquier sistema operativo.
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.woff2 binary
