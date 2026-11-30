@@ -1,0 +1,161 @@
+---
+import Section from './Section.astro';
+import { education, skillItems, skills, spokenLanguages } from '../data/profile';
+import { sectionIds } from '../i18n/ui';
+import { toLang, useTranslations } from '../i18n/utils';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+
+<Section id={sectionIds[lang].education} index="03" title={t('education.title')}>
+  <div class="columns">
+    <div class="column">
+      <h3 class="column__title">{t('education.studies')}</h3>
+      <ul class="studies" role="list">
+        {education.map((item) => (
+          <li class="study">
+            <p class="study__title">{item.title[lang]}</p>
+            <p class="study__meta">
+              {item.institution[lang]}
+              {item.status && <span class="study__status">{item.status[lang]}</span>}
+            </p>
+            {item.detail && <p class="study__detail">{item.detail[lang]}</p>}
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="column__title column__title--spaced">{t('education.languages')}</h3>
+      <dl class="pairs">
+        {spokenLanguages.map((l) => (
+          <div class="pair">
+            <dt>{l.name[lang]}</dt>
+            <dd>{l.level[lang]}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="column">
+      <h3 class="column__title">{t('education.skills')}</h3>
+      <dl class="pairs pairs--skills">
+        {skills.map((group) => (
+          <div class="pair">
+            <dt>{group.label[lang]}</dt>
+            <dd>
+              <ul class="skill-list" role="list">
+                {skillItems(group, lang).map((skill) => (
+                  <li>{skill}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .columns {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .column__title {
+    margin-bottom: var(--space-5);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-regular);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .column__title--spaced {
+    margin-top: var(--space-7);
+  }
+
+  .studies {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .study__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+  }
+
+  .study__meta {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+  }
+
+  .study__status {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-text);
+  }
+
+  .study__detail {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .pairs {
+    display: grid;
+  }
+
+  .pair {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-bottom: var(--border);
+  }
+
+  .pair:first-child {
+    padding-top: 0;
+  }
+
+  .pair dt {
+    font-weight: var(--weight-medium);
+  }
+
+  .pair dd {
+    color: var(--color-text-muted);
+  }
+
+  .skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  /* Separador entre ítems: los nombres de varias palabras no se mezclan. */
+  .skill-list li:not(:last-child)::after {
+    content: '·';
+    margin-left: var(--space-2);
+    color: var(--color-border-strong);
+  }
+
+  @media (min-width: 40rem) {
+    .pair {
+      grid-template-columns: 9rem 1fr;
+      gap: var(--space-5);
+      align-items: baseline;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .columns {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-9);
+    }
+  }
+</style>

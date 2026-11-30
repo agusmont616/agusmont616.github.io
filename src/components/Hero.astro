@@ -1,0 +1,106 @@
+---
+import Icon from './Icon.astro';
+import { getCv, person } from '../data/profile';
+import { sectionIds } from '../i18n/ui';
+import { htmlLang, toLang, useTranslations } from '../i18n/utils';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const cv = getCv('dev', lang);
+---
+
+<section class="hero container" aria-labelledby="hero-title">
+  <p class="hero__role">{t('hero.role')}</p>
+  <h1 id="hero-title" class="hero__name">
+    {person.name}
+  </h1>
+  <p class="hero__intro">{t('hero.intro')}</p>
+
+  <div class="hero__actions">
+    <a class="button button--primary" href={`#${sectionIds[lang].projects}`}>
+      {t('hero.ctaProjects')}
+      <Icon name="arrow-right" />
+    </a>
+    {cv && (
+      <a class="button button--secondary" href={cv.href} hreflang={htmlLang[cv.lang]} download>
+        {t('hero.ctaCv')}
+        {cv.lang !== lang && <span class="hero__cv-lang">{t('contact.cvInSpanish')}</span>}
+        <Icon name="arrow-down" />
+        <span class="visually-hidden">(PDF)</span>
+      </a>
+    )}
+  </div>
+
+  <ul class="hero__meta" role="list">
+    <li class="hero__availability">
+      <span class="hero__dot" aria-hidden="true"></span>
+      {t('hero.availability')}
+    </li>
+    <li>{t('hero.location')}</li>
+  </ul>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(var(--space-8), 14vw, 10rem) var(--space-4);
+  }
+
+  .hero__role {
+    margin-bottom: var(--space-5);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .hero__name {
+    max-width: 14ch;
+    font-weight: var(--weight-regular);
+  }
+
+  .hero__intro {
+    margin-top: var(--space-6);
+    max-width: 52ch;
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-7);
+  }
+
+  .hero__cv-lang {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-regular);
+  }
+
+  .hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: var(--border);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .hero__availability {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    color: var(--color-text);
+  }
+
+  /* Indicador de disponibilidad: un cuadradito de acento, sin brillo ni animación. */
+  .hero__dot {
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    background-color: var(--color-accent-text);
+    border-radius: 1px;
+  }
+</style>

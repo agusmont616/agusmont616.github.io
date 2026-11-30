@@ -1,0 +1,73 @@
+---
+/**
+ * Selector de idioma: links comunes, sin JavaScript. El idioma actual se marca
+ * con aria-current y no es un link.
+ */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { ui } from '../i18n/ui';
+import { allLangs, htmlLang, toLang, useTranslations } from '../i18n/utils';
+
+interface Props {
+  /** Ruta sin prefijo de idioma de la página equivalente ('' = home). */
+  path?: string;
+}
+
+const { path = '' } = Astro.props;
+const current = toLang(Astro.currentLocale);
+const t = useTranslations(current);
+---
+
+<ul class="switcher" role="list" aria-label={t('lang.label')}>
+  {allLangs.map((l) => (
+    <li>
+      {l === current ? (
+        <span class="switcher__item" aria-current="true">
+          <span aria-hidden="true">{l.toUpperCase()}</span>
+          <span class="visually-hidden">{ui[l]['lang.switchTo']}</span>
+        </span>
+      ) : (
+        <a
+          class="switcher__item"
+          href={getRelativeLocaleUrl(l, path)}
+          hreflang={htmlLang[l]}
+          lang={htmlLang[l]}
+        >
+          <span aria-hidden="true">{l.toUpperCase()}</span>
+          <span class="visually-hidden">{ui[l]['lang.switchTo']}</span>
+        </a>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .switcher {
+    display: flex;
+    gap: var(--space-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .switcher__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  a.switcher__item:hover {
+    color: var(--color-text);
+  }
+
+  .switcher__item[aria-current] {
+    color: var(--color-text);
+    /* Indica un estado: usa el violeta claro para cumplir el contraste de 3:1. */
+    box-shadow: inset 0 -2px 0 var(--color-accent-text);
+  }
+</style>

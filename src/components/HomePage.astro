@@ -1,0 +1,20 @@
+---
+/**
+ * Contenido de la home, compartido por / y /en/. Cada sección lee el idioma de
+ * Astro.currentLocale, que Astro deduce de la ruta de la página.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Contact from './Contact.astro';
+import Education from './Education.astro';
+import Experience from './Experience.astro';
+import Hero from './Hero.astro';
+import Projects from './Projects.astro';
+---
+
+<BaseLayout path="">
+  <Hero />
+  <Projects />
+  <Experience />
+  <Education />
+  <Contact />
+</BaseLayout>

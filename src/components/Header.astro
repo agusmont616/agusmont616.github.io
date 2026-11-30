@@ -1,0 +1,134 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { sectionIds, type SectionKey } from '../i18n/ui';
+import { toLang, useTranslations } from '../i18n/utils';
+
+interface Props {
+  /** Se pasa al selector de idioma para que apunte a la página equivalente. */
+  path?: string;
+}
+
+const { path } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const home = getRelativeLocaleUrl(lang, '');
+
+const links: { key: SectionKey; label: string }[] = [
+  { key: 'projects', label: t('nav.projects') },
+  { key: 'experience', label: t('nav.experience') },
+  { key: 'education', label: t('nav.education') },
+  { key: 'contact', label: t('nav.contact') },
+];
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href={home}>
+      Agustín Montaña<span class="visually-hidden">, {t('nav.home')}</span>
+    </a>
+
+    <nav class="nav" aria-label={t('nav.label')}>
+      <ul class="nav__list" role="list">
+        {links.map(({ key, label }) => (
+          <li>
+            <a class="nav__link" href={`${home}#${sectionIds[lang][key]}`}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="switcher-slot">
+      <LanguageSwitcher path={path} />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: var(--border);
+    background-color: var(--color-bg);
+  }
+
+  /* Mobile: marca + idioma arriba, navegación abajo. */
+  .site-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'brand switcher'
+      'nav nav';
+    align-items: center;
+    column-gap: var(--space-5);
+    padding-block: var(--space-2);
+  }
+
+  .brand {
+    grid-area: brand;
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .brand:hover {
+    color: var(--color-accent-text);
+  }
+
+  .nav {
+    grid-area: nav;
+  }
+
+  .nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-4);
+    row-gap: 0;
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .nav__link:hover {
+    color: var(--color-text);
+  }
+
+  .switcher-slot {
+    grid-area: switcher;
+    margin-right: calc(-1 * var(--space-2));
+  }
+
+  /* Desde 56rem (~900 px) entra todo en una fila y el header queda fijo arriba. */
+  @media (min-width: 56rem) {
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .site-header__inner {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'brand nav switcher';
+      min-height: var(--header-height);
+      padding-block: 0;
+    }
+
+    .nav__list {
+      justify-content: flex-end;
+      column-gap: var(--space-6);
+    }
+
+    .switcher-slot {
+      padding-left: var(--space-5);
+      border-left: var(--border);
+    }
+  }
+</style>

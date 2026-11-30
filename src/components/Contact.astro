@@ -1,0 +1,164 @@
+---
+import Icon from './Icon.astro';
+import Section from './Section.astro';
+import { getCv, person, type CvKind } from '../data/profile';
+import { sectionIds, type UIKey } from '../i18n/ui';
+import { htmlLang, toLang, useTranslations } from '../i18n/utils';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const cvLabels: Record<CvKind, UIKey> = {
+  dev: 'contact.cvDev',
+  support: 'contact.cvSupport',
+};
+
+// Solo se listan las versiones del CV que existen (en este idioma o en español).
+const cvs = (Object.keys(cvLabels) as CvKind[]).flatMap((kind) => {
+  const cv = getCv(kind, lang);
+  return cv ? [{ ...cv, label: t(cvLabels[kind]) }] : [];
+});
+
+const profiles = [
+  { label: 'GitHub', href: person.github, text: person.github.replace('https://', '') },
+  {
+    label: 'LinkedIn',
+    href: person.linkedin,
+    text: person.linkedin.replace('https://www.', '').replace(/\/$/, ''),
+  },
+];
+---
+
+<Section id={sectionIds[lang].contact} index="04" title={t('contact.title')}>
+  <div class="contact">
+    <div class="contact__intro">
+      <p class="contact__lead">{t('contact.lead')}</p>
+      <p class="contact__body">{t('contact.body')}</p>
+      <a class="contact__email" href={`mailto:${person.email}`}>
+        {person.email}
+        <Icon name="arrow-up-right" size={20} />
+      </a>
+    </div>
+
+    <dl class="contact__links">
+      {profiles.map((p) => (
+        <div class="contact__row">
+          <dt>{p.label}</dt>
+          <dd>
+            <a href={p.href}>{p.text}</a>
+          </dd>
+        </div>
+      ))}
+      {cvs.length > 0 && (
+        <div class="contact__row">
+          <dt>{t('contact.cv')}</dt>
+          <dd>
+            <ul class="contact__cvs" role="list">
+              {cvs.map((cv) => (
+                <li>
+                  <a href={cv.href} hreflang={htmlLang[cv.lang]} download>
+                    {cv.label}
+                    {cv.lang !== lang && (
+                      <span class="contact__cv-lang">{t('contact.cvInSpanish')}</span>
+                    )}
+                    <span class="visually-hidden">(PDF)</span>
+                    <Icon name="arrow-down" size={14} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
+    </dl>
+  </div>
+</Section>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .contact__lead {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+  }
+
+  .contact__body {
+    margin-top: var(--space-4);
+    color: var(--color-text-muted);
+  }
+
+  .contact__email {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    overflow-wrap: anywhere;
+  }
+
+  .contact__email :global(svg) {
+    flex-shrink: 0;
+  }
+
+  .contact__row {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-bottom: var(--border);
+  }
+
+  .contact__row:first-child {
+    border-top: var(--border);
+  }
+
+  .contact__row dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .contact__row a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
+  }
+
+  .contact__cv-lang {
+    color: var(--color-text-muted);
+  }
+
+  .contact__cvs {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 40rem) {
+    .contact__row {
+      grid-template-columns: 8rem 1fr;
+      gap: var(--space-5);
+      align-items: baseline;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .contact {
+      grid-template-columns: 1fr 1.15fr;
+      gap: var(--space-8);
+      align-items: end;
+    }
+
+    .contact__row {
+      grid-template-columns: 7rem 1fr;
+    }
+  }
+</style>

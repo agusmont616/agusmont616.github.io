@@ -1,0 +1,68 @@
+---
+/**
+ * GitHub Pages sirve dist/404.html para cualquier ruta que no exista. Como es
+ * una sola página para todo el sitio, muestra el mensaje en los dos idiomas.
+ */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Icon from '../components/Icon.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ui } from '../i18n/ui';
+
+const es = ui.es;
+const en = ui.en;
+---
+
+<BaseLayout title={`404 · ${es['404.title']}`} description={es['404.body']} noindex>
+  <section class="not-found container" aria-labelledby="not-found-title">
+    <p class="not-found__code" aria-hidden="true">
+      404
+    </p>
+    <h1 id="not-found-title">{es['404.title']}</h1>
+    <p class="not-found__body">{es['404.body']}</p>
+    <p class="not-found__body" lang="en">
+      {en['404.title']}. {en['404.body']}
+    </p>
+    <div class="not-found__actions">
+      <a class="button button--primary" href={getRelativeLocaleUrl('es', '')}>
+        <span class="not-found__arrow">
+          <Icon name="arrow-right" />
+        </span>
+        {es['404.back']}
+      </a>
+      <a class="button button--secondary" href={getRelativeLocaleUrl('en', '')} lang="en">
+        {en['404.back']}
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: clamp(var(--space-8), 14vw, 10rem) var(--space-4);
+  }
+
+  .not-found__code {
+    margin-bottom: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent-text);
+  }
+
+  .not-found__body {
+    margin-top: var(--space-5);
+    color: var(--color-text-muted);
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-7);
+  }
+
+  .not-found__arrow {
+    display: inline-flex;
+    transform: rotate(180deg);
+  }
+</style>

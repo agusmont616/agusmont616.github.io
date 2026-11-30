@@ -1,0 +1,234 @@
+---
+/**
+ * Tarjeta de proyecto. Recibe una entrada de la content collection y renderiza
+ * su frontmatter (ya validado por el schema) y su cuerpo en Markdown.
+ *
+ * - Con `gallery`: las capturas van arriba, a todo el ancho, y el texto abajo.
+ * - Con `cover`: una imagen 16:10 (al costado del texto si es destacado).
+ */
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import ProjectGallery from './ProjectGallery.astro';
+import TagList from './TagList.astro';
+import { toLang, useTranslations } from '../i18n/utils';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, summary, stack, repo, demo, cover, coverAlt, gallery, featured } = project.data;
+const { Content } = await render(project);
+const t = useTranslations(toLang(Astro.currentLocale));
+---
+
+<article class:list={['card', { 'card--featured': featured, 'card--gallery': gallery }]}>
+  {gallery ? (
+    <div class="card__media card__media--gallery">
+      <ProjectGallery items={gallery} label={`${t('projects.gallery')} ${title}`} />
+    </div>
+  ) : (
+    cover && (
+      <div class="card__media">
+        <Image
+          src={cover}
+          alt={coverAlt ?? ''}
+          widths={featured ? [640, 960, 1280, 1600] : [480, 720, 960, 1200]}
+          sizes={
+            featured
+              ? '(min-width: 64rem) 42rem, 100vw'
+              : '(min-width: 64rem) 34rem, (min-width: 48rem) 50vw, 100vw'
+          }
+        />
+      </div>
+    )
+  )}
+
+  <div class="card__body">
+    <div class="card__intro">
+      {featured && <p class="card__badge">{t('projects.featured')}</p>}
+      <h3 class="card__title">{title}</h3>
+      <p class="card__summary">{summary}</p>
+    </div>
+
+    <div class="card__details">
+      <div class="card__content">
+        <Content />
+      </div>
+
+      <TagList items={stack} label={t('projects.stack')} />
+
+      <ul class="card__links" role="list">
+        <li>
+          <a href={repo}>
+            {t('projects.repo')}
+            <Icon name="arrow-up-right" size={14} />
+            <span class="visually-hidden">: {title}</span>
+          </a>
+        </li>
+        {demo && (
+          <li>
+            <a href={demo}>
+              {t('projects.demo')}
+              <Icon name="arrow-up-right" size={14} />
+              <span class="visually-hidden">: {title}</span>
+            </a>
+          </li>
+        )}
+      </ul>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    display: grid;
+    height: 100%;
+    /* minmax(0, 1fr): la columna no crece con su contenido (la tira de capturas). */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--duration-base) var(--ease);
+  }
+
+  .card:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .card__media {
+    aspect-ratio: 16 / 10;
+    border-bottom: var(--border);
+    background-color: var(--color-surface);
+  }
+
+  /* La galería define su propia altura (la de las capturas). */
+  .card__media--gallery {
+    aspect-ratio: auto;
+  }
+
+  /*
+     * El <img> lo genera el componente <Image />, que es otro componente: los
+     * estilos con scope de este archivo no le llegan. Por eso :global(img).
+     * El `>` hace que la regla no afecte a las imágenes de la galería.
+     */
+  /* contain: la captura se ve completa aunque su proporción no sea 16:10; el marco usa el mismo fondo oscuro. */
+  .card__media > :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .card__intro,
+  .card__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* Ocupa el alto restante para que los links queden siempre abajo. */
+  .card__details {
+    flex: 1;
+  }
+
+  .card__badge {
+    align-self: flex-start;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .card__summary {
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+
+  .card__content {
+    display: grid;
+    gap: var(--space-4);
+    color: var(--color-text-muted);
+  }
+
+  /* El Markdown se renderiza dentro de <Content />: hay que usar :global(). */
+  .card__content :global(strong) {
+    color: var(--color-text);
+    font-weight: var(--weight-medium);
+  }
+
+  .card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    margin-top: auto;
+    padding-top: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .card__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 2.75rem;
+  }
+
+  @media (min-width: 48rem) {
+    .card__body {
+      padding: var(--space-6);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    /* Destacado con imagen única: imagen y texto lado a lado. */
+    .card--featured:not(.card--gallery) {
+      grid-template-columns: 7fr 5fr;
+      grid-template-rows: auto;
+    }
+
+    /*
+       * La columna de la imagen es más alta que 16:10. En vez de recortar la
+       * captura, se centra con su proporción original, enmarcada sobre el fondo.
+       */
+    .card--featured:not(.card--gallery) .card__media {
+      display: flex;
+      align-items: center;
+      aspect-ratio: auto;
+      padding: var(--space-6);
+      border-bottom: 0;
+      border-right: var(--border);
+    }
+
+    .card--featured:not(.card--gallery) .card__media > :global(img) {
+      height: auto;
+      border: var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .card--featured:not(.card--gallery) .card__body {
+      padding: var(--space-7) var(--space-6);
+    }
+
+    /* Con galería: capturas arriba y el texto abajo, en dos columnas. */
+    .card--gallery .card__body {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: var(--space-8);
+      padding: var(--space-7) var(--space-6);
+    }
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+/**
+ * Layout base de todas las páginas: <head> completo (meta, SEO, Open Graph,
+ * hreflang), fuentes, estilos globales, header y footer.
+ */
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+
+// Fuentes self-hosted: Vite copia los .woff2 a dist/ y genera los @font-face.
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+// URLs de los archivos latinos que se ven arriba del pliegue, para precargarlos.
+import frauncesUrl from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
+import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { defaultLang, ogLocales } from '../i18n/ui';
+import { allLangs, htmlLang, toLang, useTranslations } from '../i18n/utils';
+
+interface Props {
+  /** Título de la pestaña. Si no se pasa, se usa el título por defecto del idioma. */
+  title?: string;
+  description?: string;
+  /**
+   * Ruta de la página sin prefijo de idioma ('' = home). Si se pasa, se generan
+   * canonical y los enlaces alternativos (hreflang) a la misma página en los
+   * otros idiomas. Las páginas que no existen en todos los idiomas no la pasan.
+   */
+  path?: string;
+  /** Para páginas que no deben aparecer en buscadores (la 404). */
+  noindex?: boolean;
+}
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const {
+  title = t('meta.title'),
+  description = t('meta.description'),
+  path,
+  noindex = false,
+} = Astro.props;
+
+const canonical = path !== undefined ? getAbsoluteLocaleUrl(lang, path) : undefined;
+const alternates =
+  path !== undefined
+    ? allLangs.map((l) => ({ hreflang: htmlLang[l], href: getAbsoluteLocaleUrl(l, path) }))
+    : [];
+const xDefault = path !== undefined ? getAbsoluteLocaleUrl(defaultLang, path) : undefined;
+
+const ogImage = new URL('/og.png', Astro.site).href;
+---
+
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    {canonical && <link rel="canonical" href={canonical} />}
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Open Graph: cómo se ve el link al compartirlo (LinkedIn, WhatsApp, etc.). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Agustín Montaña Larralde" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content={ogLocales[lang]} />
+    {allLangs
+      .filter((l) => l !== lang)
+      .map((l) => (
+        <meta property="og:locale:alternate" content={ogLocales[l]} />
+      ))}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t('meta.ogImageAlt')} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">
+      {t('nav.skipToContent')}
+    </a>
+    <Header path={path} />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  /* Link para saltar el menú: invisible hasta que recibe foco con el teclado. */
+  .skip-link {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: 100;
+    padding: var(--space-2) var(--space-4);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: none;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

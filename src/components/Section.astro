@@ -1,0 +1,52 @@
+---
+/**
+ * Envoltorio común de las secciones de la home: número, título (h2) y bajada
+ * opcional. El contenido va en el <slot />.
+ */
+interface Props {
+  id: string;
+  /** Número de sección ("01", "02"...), decorativo. */
+  index: string;
+  title: string;
+  intro?: string;
+}
+
+const { id, index, title, intro } = Astro.props;
+const headingId = `${id}-titulo`;
+---
+
+<section id={id} class="section container" aria-labelledby={headingId}>
+  <header class="section__header">
+    <span class="section__index" aria-hidden="true">
+      {index}
+    </span>
+    <h2 id={headingId}>{title}</h2>
+    {intro && <p class="section__intro">{intro}</p>}
+  </header>
+  <slot />
+</section>
+
+<style>
+  .section {
+    padding-block: var(--section-gap) 0;
+  }
+
+  .section__header {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: var(--border);
+  }
+
+  .section__index {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent-text);
+  }
+
+  .section__intro {
+    color: var(--color-text-muted);
+  }
+</style>

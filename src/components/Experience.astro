@@ -1,0 +1,109 @@
+---
+import Section from './Section.astro';
+import TagList from './TagList.astro';
+import { experience } from '../data/profile';
+import { sectionIds } from '../i18n/ui';
+import { toLang, useTranslations } from '../i18n/utils';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const period = (start: number, end: number | null) =>
+  `${start} – ${end ?? t('experience.present')}`;
+---
+
+<Section id={sectionIds[lang].experience} index="02" title={t('experience.title')}>
+  <ol class="timeline" role="list">
+    {experience.map((job) => (
+      <li class="job">
+        <p class="job__period">{period(job.start, job.end)}</p>
+        <div class="job__body">
+          <h3 class="job__role">{job.role[lang]}</h3>
+          <p class="job__org">{job.org[lang]}</p>
+          <ul class="job__highlights" role="list">
+            {job.highlights[lang].map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          {job.tags && <TagList items={job.tags} />}
+        </div>
+      </li>
+    ))}
+  </ol>
+</Section>
+
+<style>
+  .timeline {
+    display: grid;
+  }
+
+  .job {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-6);
+  }
+
+  .job + .job {
+    border-top: var(--border);
+  }
+
+  .job:first-child {
+    padding-top: 0;
+  }
+
+  .job__period {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .job__body {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .job__role {
+    font-size: var(--text-xl);
+  }
+
+  .job__org {
+    margin-top: calc(-1 * var(--space-2));
+    color: var(--color-accent-text);
+  }
+
+  .job__highlights {
+    display: grid;
+    gap: var(--space-2);
+    margin-block: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  .job__highlights li {
+    position: relative;
+    max-width: var(--measure);
+    padding-left: var(--space-5);
+  }
+
+  /* Viñeta: una rayita corta en el color de acento. */
+  .job__highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.85em;
+    width: 0.625rem;
+    height: 1px;
+    background-color: var(--color-accent-text);
+  }
+
+  @media (min-width: 48rem) {
+    .job {
+      grid-template-columns: 12rem 1fr;
+      gap: var(--space-6);
+    }
+
+    .job__period {
+      padding-top: 0.35rem;
+    }
+  }
+</style>
