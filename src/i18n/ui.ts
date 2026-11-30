@@ -59,7 +59,7 @@ const es = {
   // Hero
   'hero.role': 'Desarrollador junior · Estudiante de Ingeniería en Informática',
   'hero.intro':
-    'Estudiante de 3.er año en la UCU, orientado a back-end y full-stack. Desarrollo herramientas que resuelven problemas reales; una de ellas se usa hoy en la operación de una empresa de eventos.',
+    'Estudiante de 3er año en la UCU, orientado a back-end y full-stack. Desarrollo herramientas que resuelven problemas reales; una de ellas se usa hoy en la operación de una empresa de eventos.',
   'hero.ctaProjects': 'Ver proyectos',
   'hero.ctaCv': 'Descargar CV',
   'hero.availability': 'Disponible desde enero de 2027 · 6 horas, turno mañana',
