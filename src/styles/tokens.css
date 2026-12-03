@@ -83,3 +83,29 @@
   --duration-base: 200ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }
+
+/*
+ * Tema claro. Se activa con data-theme="light" en <html> (lo fija el script de
+ * BaseLayout y el botón ThemeToggle). Sobre fondo claro el violeta #5E00A9 tiene
+ * ~9:1, así que el acento puede usarse también para texto.
+ */
+:root {
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-border: #e4e4e7;
+  --color-border-strong: #c4c4cc;
+  --color-text: #18181b;
+  --color-text-muted: #52525b;
+
+  --color-accent: #5e00a9;
+  --color-accent-hover: #4a0086;
+  --color-accent-text: #5e00a9;
+  --color-accent-subtle: rgb(94 0 169 / 0.08);
+  --color-accent-subtle-border: rgb(94 0 169 / 0.4);
+  --color-on-accent: #ffffff;
+}

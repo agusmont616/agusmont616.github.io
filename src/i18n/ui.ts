@@ -48,6 +48,9 @@ const es = {
   // Navegación
   'nav.label': 'Navegación principal',
   'nav.home': 'Inicio',
+  'theme.toggle': 'Cambiar a',
+  'theme.light': 'tema claro',
+  'theme.dark': 'tema oscuro',
   'nav.projects': 'Proyectos',
   'nav.experience': 'Experiencia',
   'nav.education': 'Formación',
@@ -118,6 +121,9 @@ const en: Record<UIKey, string> = {
 
   'nav.label': 'Main navigation',
   'nav.home': 'Home',
+  'theme.toggle': 'Switch to',
+  'theme.light': 'light theme',
+  'theme.dark': 'dark theme',
   'nav.projects': 'Projects',
   'nav.experience': 'Experience',
   'nav.education': 'Education',

@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import LanguageSwitcher from './LanguageSwitcher.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { sectionIds, type SectionKey } from '../i18n/ui';
 import { toLang, useTranslations } from '../i18n/utils';
 
@@ -42,6 +43,7 @@ const links: { key: SectionKey; label: string }[] = [
 
     <div class="switcher-slot">
       <LanguageSwitcher path={path} />
+      <ThemeToggle />
     </div>
   </div>
 </header>
@@ -103,6 +105,9 @@ const links: { key: SectionKey; label: string }[] = [
 
   .switcher-slot {
     grid-area: switcher;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
     margin-right: calc(-1 * var(--space-2));
   }
 

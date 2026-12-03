@@ -1,0 +1,87 @@
+---
+/**
+ * Botón de tema claro/oscuro. Necesita JavaScript: sin él queda oculto y el
+ * sitio se ve en oscuro. El tema inicial lo fija el script inline de BaseLayout.
+ * Muestra el ícono del tema al que se cambia, y el label dice a cuál.
+ */
+import Icon from './Icon.astro';
+import { toLang, useTranslations } from '../i18n/utils';
+
+const t = useTranslations(toLang(Astro.currentLocale));
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  hidden
+  data-label={t('theme.toggle')}
+  data-light={t('theme.light')}
+  data-dark={t('theme.dark')}
+>
+  <span class="theme-toggle__icon theme-toggle__icon--to-light"><Icon name="sun" size={18} /></span>
+  <span class="theme-toggle__icon theme-toggle__icon--to-dark"><Icon name="moon" size={18} /></span>
+  <span class="visually-hidden" data-text></span>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
+
+  if (button) {
+    const root = document.documentElement;
+    const text = button.querySelector<HTMLElement>('[data-text]')!;
+
+    const sync = () => {
+      const target = root.dataset.theme === 'light' ? 'dark' : 'light';
+      text.textContent = `${button.dataset.label} ${button.dataset[target]}`;
+    };
+
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      root.dataset.theme = next;
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', next === 'light' ? '#fafafa' : '#0a0a0b');
+      try {
+        localStorage.setItem('theme', next);
+      } catch {}
+      sync();
+    });
+
+    sync();
+    button.hidden = false;
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+
+  .theme-toggle[hidden] {
+    display: none;
+  }
+
+  .theme-toggle:hover {
+    color: var(--color-text);
+  }
+
+  /* En oscuro se ofrece el sol (ir a claro); en claro, la luna. */
+  .theme-toggle__icon {
+    display: inline-flex;
+  }
+
+  :global(:root[data-theme='light']) .theme-toggle__icon--to-light,
+  :global(:root:not([data-theme='light'])) .theme-toggle__icon--to-dark {
+    display: none;
+  }
+</style>
