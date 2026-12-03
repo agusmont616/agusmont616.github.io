@@ -16,7 +16,14 @@ const projects = defineCollection({
         /** Una o dos líneas: qué es y qué problema resuelve. */
         summary: z.string().max(220),
         stack: z.array(z.string()).min(1),
-        repo: z.url(),
+        /**
+         * `project`: proyecto propio con código público (`repo`).
+         * `case-study`: trabajo en equipo con código privado; se enlaza una
+         * credencial (`credential`) en lugar del repositorio.
+         */
+        type: z.enum(['project', 'case-study']).default('project'),
+        repo: z.url().optional(),
+        credential: z.url().optional(),
         demo: z.url().optional(),
         /**
          * Imagen única 16:10. Ruta relativa al .md; `image()` la valida y la
@@ -46,6 +53,10 @@ const projects = defineCollection({
       })
       .refine((p) => p.gallery || (p.cover && p.coverAlt), {
         message: 'Cada proyecto necesita `gallery`, o `cover` junto con `coverAlt`.',
+      })
+      .refine((p) => (p.type === 'case-study' ? p.credential && !p.repo : p.repo), {
+        message:
+          'Un `project` necesita `repo`; un `case-study` necesita `credential` y no lleva `repo`.',
       }),
 });
 

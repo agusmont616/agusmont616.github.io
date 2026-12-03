@@ -18,7 +18,8 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, summary, stack, repo, demo, cover, coverAlt, gallery, featured } = project.data;
+const { title, summary, stack, type, repo, credential, demo, cover, coverAlt, gallery, featured } =
+  project.data;
 const { Content } = await render(project);
 const t = useTranslations(toLang(Astro.currentLocale));
 ---
@@ -48,6 +49,9 @@ const t = useTranslations(toLang(Astro.currentLocale));
   <div class="card__body">
     <div class="card__intro">
       {featured && <p class="card__badge">{t('projects.featured')}</p>}
+      {type === 'case-study' && !featured && (
+        <p class="card__badge card__badge--outline">{t('projects.caseStudy')}</p>
+      )}
       <h3 class="card__title">{title}</h3>
       <p class="card__summary">{summary}</p>
     </div>
@@ -60,13 +64,24 @@ const t = useTranslations(toLang(Astro.currentLocale));
       <TagList items={stack} label={t('projects.stack')} />
 
       <ul class="card__links" role="list">
-        <li>
-          <a href={repo}>
-            {t('projects.repo')}
-            <Icon name="arrow-up-right" size={14} />
-            <span class="visually-hidden">: {title}</span>
-          </a>
-        </li>
+        {repo && (
+          <li>
+            <a href={repo}>
+              {t('projects.repo')}
+              <Icon name="arrow-up-right" size={14} />
+              <span class="visually-hidden">: {title}</span>
+            </a>
+          </li>
+        )}
+        {credential && (
+          <li>
+            <a href={credential}>
+              {t('projects.credential')}
+              <Icon name="arrow-up-right" size={14} />
+              <span class="visually-hidden">: {title}</span>
+            </a>
+          </li>
+        )}
         {demo && (
           <li>
             <a href={demo}>
@@ -151,6 +166,12 @@ const t = useTranslations(toLang(Astro.currentLocale));
     font-size: var(--text-xs);
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
+  }
+
+  .card__badge--outline {
+    background-color: transparent;
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
   }
 
   .card__summary {
